@@ -12,7 +12,9 @@ Built at *Beyond the Form* (AI Hackathon, Student Project House, ETH Zürich, Ju
 ## Run it
 
 ```bash
-pip3 install -r requirements.txt
+# needs Python 3.10+ with OpenSSL (the LLM gateway requires TLS 1.3 —
+# Apple's system python3.9/LibreSSL fails with "tlsv1 alert internal error")
+python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env        # paste the team LLM key (works without one too — mock mode)
 ./run.sh                    # generates the demo form PDF + starts http://localhost:8000
 ```
