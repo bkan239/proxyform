@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOKO Zürich — Application for Student Accommodation</title>
+<style>
+  :root { --green:#1a5c4a; --paper:#f6f5f0; --ink:#232323; --dim:#777;
+          --a1:#7c5cff; --a2:#2dd4bf; }
+  * { margin:0; box-sizing:border-box; font-family:Georgia,'Times New Roman',serif; }
+  body { background:#e8e6df; color:var(--ink); min-height:100vh; }
+  header { background:var(--green); color:#fff; padding:26px 0; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 24px; }
+  header h1 { font-size:24px; }
+  header p { opacity:.85; font-size:14px; margin-top:4px; }
+  .paper { background:var(--paper); max-width:860px; margin:30px auto 60px;
+           padding:44px 48px; box-shadow:0 8px 40px rgba(0,0,0,.18); position:relative; }
+  .paper h2 { font-size:19px; border-bottom:2px solid var(--green); padding-bottom:8px;
+              margin:26px 0 16px; color:var(--green); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 26px; }
+  .f label { display:block; font-size:12.5px; color:var(--dim); margin-bottom:4px; }
+  .f input, .f select { width:100%; padding:9px 10px; border:1px solid #bbb; background:#fff;
+             font-size:14px; font-family:inherit; }
+  .notice { font-size:12px; color:var(--dim); margin-top:26px; line-height:1.6; }
+  .ghost { pointer-events:none; user-select:none; }
+  .overlay { position:absolute; inset:0; display:flex; align-items:center;
+             justify-content:center; background:linear-gradient(180deg,
+             rgba(232,230,223,.25), rgba(232,230,223,.88) 45%, rgba(232,230,223,.95)); }
+  .pitch { font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; background:#12151f; color:#eef;
+           border-radius:20px; padding:36px 40px; width:430px; text-align:center;
+           box-shadow:0 24px 70px rgba(0,0,0,.5); }
+  .pitch .brand { font-weight:800; letter-spacing:-.4px; font-size:15px; margin-bottom:14px; }
+  .pitch .brand span { background:linear-gradient(90deg,var(--a1),var(--a2));
+        -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .pitch h3 { font-size:24px; letter-spacing:-.6px; margin-bottom:8px; }
+  .pitch p { color:#98a0b3; font-size:14px; margin-bottom:20px; line-height:1.55; }
+  .pitch input { width:100%; background:#0c0f16; border:1px solid #2a3247; color:#eef;
+        border-radius:12px; padding:14px; font-size:19px; text-align:center;
+        font-family:ui-monospace,monospace; letter-spacing:3px; outline:none; }
+  .pitch input:focus { border-color:var(--a2); }
+  .pitch button { width:100%; margin-top:12px; background:linear-gradient(90deg,var(--a1),var(--a2));
+        border:0; color:#fff; font-weight:700; font-size:16px; border-radius:12px;
+        padding:14px; cursor:pointer; font-family:inherit; }
+  .pitch button:hover { filter:brightness(1.1); }
+  .pitch .err { color:#ff7a7a; font-size:13px; margin-top:10px; display:none; }
+  .est { font-size:12px; color:#98a0b3; margin-top:14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>WOKO — Studentische Wohngenossenschaft Zürich</h1>
+  <p>Application for Student Accommodation · Form W-101 · please complete all 16 fields</p>
+</div></header>
+
+<div class="paper">
+  <div class="ghost">
+    <h2>1 · Personal details</h2>
+    <div class="grid">
+      <div class="f"><label>Full name *</label><input></div>
+      <div class="f"><label>Date of birth *</label><input></div>
+      <div class="f"><label>Nationality *</label><input></div>
+      <div class="f"><label>Email address *</label><input></div>
+      <div class="f"><label>Phone number *</label><input></div>
+      <div class="f"><label>Current address *</label><input></div>
+    </div>
+    <h2>2 · Studies</h2>
+    <div class="grid">
+      <div class="f"><label>University / institution *</label><input></div>
+      <div class="f"><label>Degree program *</label><input></div>
+      <div class="f"><label>Current semester *</label><input></div>
+      <div class="f"><label>Matriculation number *</label><input></div>
+    </div>
+    <h2>3 · Accommodation</h2>
+    <div class="grid">
+      <div class="f"><label>Desired move-in date *</label><input></div>
+      <div class="f"><label>Preferred room type / area *</label><input></div>
+      <div class="f"><label>Maximum monthly rent (CHF) *</label><input></div>
+      <div class="f"><label>Smoker *</label><select><option></option></select></div>
+    </div>
+    <h2>4 · Guarantor</h2>
+    <div class="grid">
+      <div class="f"><label>Guarantor name *</label><input></div>
+      <div class="f"><label>Guarantor contact *</label><input></div>
+    </div>
+    <p class="notice">Incomplete applications will not be processed. Average completion time:
+       24 minutes. Documents must be re-submitted each semester. For corrections, submit a new
+       form by post.</p>
+  </div>
+
+  <div class="overlay">
+    <div class="pitch">
+      <div class="brand">Proxy<span>Form</span> accepted here</div>
+      <h3>Skip the form.</h3>
+      <p>Don't type 16 fields. Paste your ProxyForm token — your agent and ours will
+         sort it out between themselves.</p>
+      <input id="token" placeholder="PXF-····" maxlength="12" autocomplete="off">
+      <button onclick="go()">Let the agents talk →</button>
+      <div class="err" id="err">Unknown token — register at ProxyForm first.</div>
+      <div class="est">⏱ estimated effort: ~20 seconds of your attention</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const t = localStorage.getItem('pxf_token');
+if (t) document.getElementById('token').value = t;
+async function go(){
+  const token = document.getElementById('token').value.trim();
+  const r = await fetch('/api/apply',{method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({token})});
+  const d = await r.json();
+  if (d.error){ document.getElementById('err').style.display='block'; return; }
+  location.href = '/theater?s=' + d.session;
+}
+document.getElementById('token').addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
+</script>
+</body>
+</html>

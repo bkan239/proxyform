@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp — ProxyForm Agent</title>
+<style>
+  * { margin:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; }
+  body { background:#111b21; display:flex; justify-content:center; min-height:100vh; }
+  .phone { width:min(430px,100vw); display:flex; flex-direction:column; height:100vh;
+           background:#0b141a; }
+  header { background:#202c33; padding:12px 16px; display:flex; align-items:center; gap:12px; }
+  .avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center;
+            justify-content:center; font-size:20px;
+            background:linear-gradient(135deg,#7c5cff,#2dd4bf); }
+  header b { color:#e9edef; font-size:16px; display:block; }
+  header small { color:#8696a0; font-size:12px; }
+  .chat { flex:1; overflow-y:auto; padding:18px 12px;
+          background:#0b141a url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" opacity="0.04"><circle cx="30" cy="30" r="1.5" fill="white"/></svg>'); }
+  .msg { max-width:82%; padding:8px 12px; border-radius:10px; margin:6px 0; font-size:14.5px;
+         color:#e9edef; line-height:1.45; white-space:pre-wrap; word-break:break-word;
+         width:fit-content; box-shadow:0 1px 1px rgba(0,0,0,.3); }
+  .agent { background:#202c33; border-top-left-radius:2px; }
+  .user { background:#005c4b; margin-left:auto; border-top-right-radius:2px; }
+  .time { display:block; font-size:10.5px; color:#ffffff77; text-align:right; margin-top:3px; }
+  footer { display:flex; gap:8px; padding:10px 12px; background:#202c33; }
+  footer textarea { flex:1; background:#2a3942; border:0; border-radius:20px; color:#e9edef;
+           padding:11px 16px; font-size:15px; outline:none; resize:none; height:44px;
+           font-family:inherit; }
+  footer button { width:44px; height:44px; border-radius:50%; border:0; background:#00a884;
+           color:#fff; font-size:19px; cursor:pointer; flex-shrink:0; }
+  .banner { text-align:center; margin:8px auto; background:#182229; color:#8696a0;
+            font-size:12px; padding:6px 14px; border-radius:8px; width:fit-content; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="avatar">🤖</div>
+    <div><b>ProxyForm Agent</b><small id="sub">online</small></div>
+  </header>
+  <div class="chat" id="chat"><div class="banner">🔒 Messages are end-to-end encrypted (demo simulator)</div></div>
+  <footer>
+    <textarea id="box" placeholder="Message"></textarea>
+    <button onclick="send()">➤</button>
+  </footer>
+</div>
+<script>
+const phone = new URLSearchParams(location.search).get('phone') || localStorage.getItem('pxf_phone') || '';
+document.getElementById('sub').textContent = phone ? phone + ' · online' : 'online';
+const chat = document.getElementById('chat');
+let n = 0;
+
+function fmt(ts){ const d=new Date(ts*1000); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
+async function poll(){
+  try{
+    const r = await fetch('/api/phone/feed?phone=' + encodeURIComponent(phone));
+    const d = await r.json();
+    if (d.feed.length > n){
+      d.feed.slice(n).forEach(m=>{
+        const div = document.createElement('div');
+        div.className = 'msg ' + (m.dir === 'agent' ? 'agent' : 'user');
+        div.textContent = m.text;
+        const t = document.createElement('span'); t.className='time'; t.textContent = fmt(m.ts);
+        div.appendChild(t);
+        chat.appendChild(div);
+      });
+      n = d.feed.length;
+      chat.scrollTop = chat.scrollHeight;
+    }
+  }catch(e){}
+  setTimeout(poll, 900);
+}
+async function send(){
+  const box = document.getElementById('box');
+  const text = box.value.trim();
+  if (!text) return;
+  box.value = '';
+  await fetch('/api/phone/send',{method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({phone, text})});
+}
+document.getElementById('box').addEventListener('keydown', e=>{
+  if (e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+});
+poll();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProxyForm — never fill a form again</title>
+<style>
+  :root { --bg:#0b0d12; --card:#141824; --line:#232a3d; --txt:#e8ecf4; --dim:#8b94a7;
+          --a1:#7c5cff; --a2:#2dd4bf; }
+  * { margin:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; }
+  body { background:var(--bg); color:var(--txt); min-height:100vh; display:flex;
+         flex-direction:column; align-items:center; }
+  .glow { position:fixed; width:700px; height:700px; border-radius:50%; filter:blur(140px);
+          opacity:.16; pointer-events:none; }
+  .g1 { background:var(--a1); top:-200px; left:-150px; }
+  .g2 { background:var(--a2); bottom:-250px; right:-150px; }
+  nav { width:100%; max-width:1000px; padding:28px 24px; display:flex; align-items:center; gap:10px; }
+  .logo { font-weight:800; font-size:20px; letter-spacing:-.5px; }
+  .logo span { background:linear-gradient(90deg,var(--a1),var(--a2));
+               -webkit-background-clip:text; background-clip:text; color:transparent; }
+  main { max-width:1000px; padding:40px 24px; text-align:center; position:relative; }
+  h1 { font-size:clamp(38px,6vw,64px); letter-spacing:-2px; line-height:1.05; font-weight:800; }
+  h1 em { font-style:normal; background:linear-gradient(90deg,var(--a1),var(--a2));
+          -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--dim); font-size:19px; margin:22px auto 0; max-width:640px; line-height:1.6; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px;
+          padding:34px; margin:48px auto 0; max-width:480px; text-align:left;
+          box-shadow:0 20px 60px rgba(0,0,0,.45); }
+  .card h2 { font-size:17px; margin-bottom:6px; }
+  .card p { color:var(--dim); font-size:14px; margin-bottom:18px; }
+  .row { display:flex; gap:10px; }
+  input { flex:1; background:#0e1119; border:1px solid var(--line); color:var(--txt);
+          border-radius:12px; padding:14px 16px; font-size:16px; outline:none; }
+  input:focus { border-color:var(--a1); }
+  button { background:linear-gradient(90deg,var(--a1),var(--a2)); color:#fff; border:0;
+           border-radius:12px; padding:14px 22px; font-size:16px; font-weight:700;
+           cursor:pointer; }
+  button:hover { filter:brightness(1.1); }
+  #result { display:none; margin-top:22px; border-top:1px solid var(--line); padding-top:20px; }
+  .token { font-family:ui-monospace,monospace; font-size:26px; font-weight:800;
+           letter-spacing:2px; background:linear-gradient(90deg,var(--a1),var(--a2));
+           -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .links { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .links a { flex:1; text-align:center; text-decoration:none; color:var(--txt); font-size:14px;
+             border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .links a:hover { border-color:var(--a2); }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:64px; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:16px;
+          padding:22px; text-align:left; }
+  .step b { display:block; margin:10px 0 6px; }
+  .step small { color:var(--dim); line-height:1.5; }
+  .n { width:28px; height:28px; border-radius:50%; display:flex; align-items:center;
+       justify-content:center; font-weight:800; font-size:13px; color:#fff;
+       background:linear-gradient(135deg,var(--a1),var(--a2)); }
+  @media (max-width:720px){ .steps{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<nav><div class="logo">Proxy<span>Form</span></div></nav>
+<main>
+  <h1>Never fill a form<br><em>ever again.</em></h1>
+  <p class="sub">Your personal AI agent lives on WhatsApp, knows everything you've ever told it,
+     and negotiates directly with any institution's agent. You hand over one token — the forms
+     fill themselves.</p>
+
+  <div class="card">
+    <h2>Get your agent</h2>
+    <p>All we need is your phone number. Your agent appears on WhatsApp seconds later.</p>
+    <div class="row">
+      <input id="phone" placeholder="+41 79 123 45 67" autocomplete="tel">
+      <button onclick="register()">Create my agent</button>
+    </div>
+    <div id="result">
+      <p style="margin-bottom:6px">📱 Your agent just messaged you. Your ProxyForm token:</p>
+      <div class="token" id="token"></div>
+      <div class="links">
+        <a id="phonelink" href="#" target="_blank">Open WhatsApp (simulator)</a>
+        <a href="/apply" target="_blank">Try it → WOKO application</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>Tell it once</b>
+      <small>Dump anything about yourself into WhatsApp — your agent builds a private wiki
+      that grows with every conversation.</small></div>
+    <div class="step"><div class="n">2</div><b>Hand over a token</b>
+      <small>Any form, any portal, any institution: paste your token instead of typing.
+      Their agent talks to yours.</small></div>
+    <div class="step"><div class="n">3</div><b>Watch it negotiate</b>
+      <small>Agents exchange exactly what's needed. Missing something? Your phone buzzes.
+      The finished paperwork just appears.</small></div>
+  </div>
+</main>
+<script>
+async function register(){
+  const phone = document.getElementById('phone').value.trim();
+  if(!phone) return;
+  const r = await fetch('/api/register',{method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone})});
+  const d = await r.json();
+  if(d.error){ alert(d.error); return; }
+  document.getElementById('token').textContent = d.token;
+  document.getElementById('phonelink').href = '/phone?phone='+encodeURIComponent(phone);
+  document.getElementById('result').style.display = 'block';
+  localStorage.setItem('pxf_phone', phone);
+  localStorage.setItem('pxf_token', d.token);
+}
+document.getElementById('phone').addEventListener('keydown', e=>{ if(e.key==='Enter') register(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+openai
+pypdf
+reportlab
+python-dotenv
+twilio
+python-multipart
