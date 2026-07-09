@@ -133,8 +133,6 @@
   <span>Demo for hackathon purposes, not an official page</span></div></footer>
 
 <script>
-const t = localStorage.getItem('pxf_token');
-if (t) document.getElementById('token').value = t;
 async function go(){
   const token = document.getElementById('token').value.trim();
   const r = await fetch('/api/apply',{method:'POST',

@@ -62,9 +62,6 @@
     <div id="result">
       <p style="margin-bottom:6px">Your agent just messaged you. Your ProxyForm token:</p>
       <div class="token" id="token"></div>
-      <div class="links">
-        <a id="phonelink" href="#" target="_blank">Open WhatsApp simulator</a>
-      </div>
     </div>
   </div>
 
@@ -89,7 +86,6 @@ async function register(){
   const d = await r.json();
   if(d.error){ alert(d.error); return; }
   document.getElementById('token').textContent = d.token;
-  document.getElementById('phonelink').href = '/phone?phone='+encodeURIComponent(phone);
   document.getElementById('result').style.display = 'block';
   localStorage.setItem('pxf_phone', phone);
   localStorage.setItem('pxf_token', d.token);
