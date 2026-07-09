@@ -1,21 +1,21 @@
 """Company-side configuration: agent identity, wiki, required fields, form."""
 
 COMPANY = {
-    "id": "woko",
-    "name": "WOKO Student Housing Zürich",
-    "agent_name": "WOKO Intake Agent",
+    "id": "stzh",
+    "name": "Stadt Zürich Vermietungen (City of Zürich Rentals)",
+    "agent_name": "Stadt Zürich Intake Agent",
     "form_pdf": "forms/housing_application.pdf",
     "wiki": """\
-WOKO (Studentische Wohngenossenschaft Zürich): non-profit student housing cooperative.
-- Rooms in shared flats across Zürich (Oerlikon, Höngg, Irchel, Zentrum).
-- All rooms are furnished (bed, desk, chair, wardrobe). Kitchens are shared and equipped.
-- Rent range: CHF 450-780 per month, all utilities and internet included.
+Vermietungen Stadt Zürich: the City of Zürich rents out municipal apartments and student rooms.
+- Apartments and rooms across Zürich (Oerlikon, Höngg, Irchel, Altstetten, Zentrum).
+- Student rooms are furnished; apartments are unfurnished. Utilities included for rooms.
+- Rent range for student rooms: CHF 450-780 per month.
 - Deposit: one month's rent, refundable.
 - Minimum contract: one semester (6 months). Notice period: 2 months.
-- Eligibility: enrolled students of ETH Zürich, UZH, ZHAW and partner institutions.
+- Eligibility for student rooms: enrolled students of ETH Zürich, UZH, ZHAW and partner institutions.
 - Applications are processed in 5-10 working days. Waiting list applies for Zentrum.
 - Move-in dates are always the 1st or 16th of a month.
-- Pets are not allowed. Smoking is not allowed inside buildings.
+- Pets are not allowed in student rooms. Smoking is not allowed inside buildings.
 """,
     # Ordered: batches of 4; the demo persona deliberately misses move_in_date
     # and room_type (batch 3) so the WhatsApp escalation asks both in one message.

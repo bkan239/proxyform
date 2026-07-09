@@ -142,7 +142,7 @@ async def craft_user_question(missing: List[dict]) -> str:
             f"Ask them for: {labels}. One short message.", temperature=0.8)
         if out:
             return out
-    return f"Quick question while I fill your WOKO application: what's your {labels}? 🏠"
+    return f"Quick question while I fill your Stadt Zürich housing application: what's your {labels}? 🏠"
 
 
 async def company_closing(n_fields: int) -> str:
@@ -154,7 +154,7 @@ async def company_closing(n_fields: int) -> str:
         if out:
             return out
     return (f"That's everything, all {n_fields} fields complete. I'm generating the "
-            "application documents now. Welcome to WOKO! 🎉")
+            "application documents now. The City of Zürich thanks you! 🎉")
 
 
 # ---------------------------------------------------------------- main loop
@@ -235,10 +235,10 @@ async def run_session(session: Session):
         out_path = fill_pdf(COMPANY["form_pdf"], collected,
                             f"woko_application_{session.sid}.pdf")
         await session.emit({"type": "pdf",
-                            "name": "WOKO Housing Application (completed)",
+                            "name": "Stadt Zürich Housing Application (completed)",
                             "url": "/" + out_path,
                             "fields": len(collected)})
-        await send_to_user(user, "Your WOKO housing application is complete and submitted. "
+        await send_to_user(user, "Your Stadt Zürich housing application is complete and submitted. "
                                  "You typed 2 answers instead of 16 fields. 📄✅")
         session.status = "done"
         await session.emit({"type": "done", "collected": collected})

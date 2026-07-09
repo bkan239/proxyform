@@ -66,7 +66,7 @@
   <div class="live"><div class="dot"></div>LIVE: two agents negotiating</div>
 </header>
 <div class="parties">
-  <div class="party"><b>WOKO Intake Agent</b>company side</div>
+  <div class="party"><b>Stadt Zürich Agent</b>company side</div>
   <div class="party" style="text-align:right"><b>Personal Agent</b>user side</div>
 </div>
 <main id="feed">
@@ -91,7 +91,7 @@ function add(ev){
   hideTyping();
   if (ev.type === 'a2a'){
     const side = ev.from === 'company' ? 'company' : 'personal';
-    const who = ev.from === 'company' ? 'WOKO Intake Agent' : 'Personal Agent';
+    const who = ev.from === 'company' ? 'Stadt Zürich Agent' : 'Personal Agent';
     feed.appendChild(el(`<div class="ev ${side}"><div class="bubble"><div class="who">${who}</div>${esc(ev.text)}</div></div>`));
     showTyping(side === 'company' ? 'personal' : 'company');
   } else if (ev.type === 'status'){

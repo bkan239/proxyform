@@ -1,4 +1,4 @@
-"""Generate the WOKO-style fillable housing application PDF (AcroForm)."""
+"""Generate the Stadt Zürich-style fillable housing application PDF (AcroForm)."""
 import os
 import sys
 
@@ -10,9 +10,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.company import COMPANY  # noqa: E402
 
 W, H = A4
-ACCENT = HexColor("#1a5c4a")
+ACCENT = HexColor("#0353dc")
 GREY = HexColor("#666666")
-FIELD_BG = HexColor("#f2f7f5")
+FIELD_BG = HexColor("#eef4ff")
 
 out = "forms/housing_application.pdf"
 os.makedirs("forms", exist_ok=True)
@@ -23,9 +23,9 @@ c.setFillColor(ACCENT)
 c.rect(0, H - 90, W, 90, stroke=0, fill=1)
 c.setFillColor(white)
 c.setFont("Helvetica-Bold", 22)
-c.drawString(40, H - 48, "WOKO · Studentische Wohngenossenschaft Zürich")
+c.drawString(40, H - 48, "Stadt Zürich · Vermietungen")
 c.setFont("Helvetica", 12)
-c.drawString(40, H - 70, "Application for Student Accommodation · Form W-101")
+c.drawString(40, H - 70, "Bewerbung für eine städtische Wohnung · Application for Municipal Housing")
 
 c.setFillColor(GREY)
 c.setFont("Helvetica", 8.5)
@@ -58,7 +58,7 @@ for i, f in enumerate(COMPANY["required_fields"]):
 
 c.setFillColor(GREY)
 c.setFont("Helvetica-Oblique", 8)
-c.drawString(40, 50, "WOKO Zürich · demo form for hackathon purposes · not an official document")
+c.drawString(40, 50, "Stadt Zürich · demo form for hackathon purposes · not an official document")
 c.setFont("Helvetica", 8)
 c.drawString(40, 38, "Signature: ____________________________          Date: ________________")
 

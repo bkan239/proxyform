@@ -1,95 +1,123 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WOKO Zürich · Application for Student Accommodation</title>
+<title>Bewerbung Wohnung · Stadt Zürich</title>
 <style>
-  :root { --green:#1a5c4a; --paper:#f6f5f0; --ink:#232323; --dim:#777; }
-  * { margin:0; box-sizing:border-box; font-family:Georgia,'Times New Roman',serif; }
-  body { background:#e8e6df; color:var(--ink); min-height:100vh; }
-  header { background:var(--green); color:#fff; padding:26px 0; }
-  .wrap { max-width:860px; margin:0 auto; padding:0 24px; }
-  header h1 { font-size:24px; }
-  header p { opacity:.85; font-size:14px; margin-top:4px; }
-  .paper { background:var(--paper); max-width:860px; margin:30px auto 60px;
-           padding:44px 48px; box-shadow:0 8px 40px rgba(0,0,0,.18); position:relative; }
-  .paper h2 { font-size:19px; border-bottom:2px solid var(--green); padding-bottom:8px;
-              margin:26px 0 16px; color:var(--green); }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 26px; }
-  .f label { display:block; font-size:12.5px; color:var(--dim); margin-bottom:4px; }
-  .f input, .f select { width:100%; padding:9px 10px; border:1px solid #bbb; background:#fff;
-             font-size:14px; font-family:inherit; }
-  .notice { font-size:12px; color:var(--dim); margin-top:26px; line-height:1.6; }
+  :root { --blue:#0353dc; --blue-dark:#002f96; --ink:#000920; --dim:#585f6b;
+          --line:#d3d6db; --bg:#fff; }
+  * { margin:0; box-sizing:border-box;
+      font-family:'Helvetica Neue',HelveticaNeue,Helvetica,Arial,sans-serif; }
+  body { background:var(--bg); color:var(--ink); min-height:100vh; }
+  .topbar { border-bottom:1px solid var(--line); }
+  .wrap { max-width:840px; margin:0 auto; padding:0 24px; }
+  .brand { display:flex; align-items:center; gap:12px; padding:18px 0; }
+  .brand svg { display:block; }
+  .brand .t { font-size:20px; font-weight:700; letter-spacing:-.2px; }
+  .lead { padding:34px 0 6px; }
+  .lead h1 { font-size:30px; font-weight:700; letter-spacing:-.4px; }
+  .lead p { color:var(--dim); font-size:15px; margin-top:8px; max-width:560px; line-height:1.55; }
+  .steps { font-size:13px; color:var(--dim); margin-top:14px; }
+  .steps b { color:var(--ink); }
+  .formarea { position:relative; padding:10px 0 70px; }
+  h2 { font-size:19px; font-weight:700; margin:30px 0 14px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; }
+  .f label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; }
+  .f label span { font-weight:400; color:var(--dim); }
+  .f input, .f select { width:100%; padding:11px 12px; border:1px solid #747474;
+      border-radius:4px; background:#fff; font-size:15px; font-family:inherit; }
+  .hint { font-size:12.5px; color:var(--dim); margin-top:4px; }
+  .actions { margin-top:34px; display:flex; gap:12px; }
+  .btn { border-radius:999px; padding:13px 28px; font-size:15px; font-weight:600;
+         border:2px solid var(--blue); cursor:pointer; }
+  .btn.primary { background:var(--blue); color:#fff; }
+  .btn.ghosty { background:#fff; color:var(--blue); }
+  .notice { font-size:12.5px; color:var(--dim); margin-top:22px; line-height:1.6; }
   .ghost { pointer-events:none; user-select:none; }
   .overlay { position:absolute; inset:0; display:flex; align-items:center;
              justify-content:center; background:linear-gradient(180deg,
-             rgba(232,230,223,.25), rgba(232,230,223,.88) 45%, rgba(232,230,223,.95)); }
-  .pitch { font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-           background:#fff; color:#111318; border:1px solid #d9dde3;
-           border-radius:10px; padding:34px 38px; width:430px; text-align:center;
-           box-shadow:0 16px 50px rgba(0,0,0,.16); }
-  .pitch .brand { font-weight:700; letter-spacing:-.3px; font-size:14px; margin-bottom:12px;
-                  color:#5c6470; }
-  .pitch .brand span { color:#2244cc; }
-  .pitch h3 { font-size:23px; letter-spacing:-.5px; margin-bottom:8px; }
-  .pitch p { color:#5c6470; font-size:14px; margin-bottom:18px; line-height:1.55; }
-  .pitch input { width:100%; background:#fff; border:1px solid #c9ced6; color:#111318;
-        border-radius:6px; padding:13px; font-size:18px; text-align:center;
+             rgba(255,255,255,.3), rgba(255,255,255,.9) 40%, rgba(255,255,255,.96)); }
+  .pitch { background:#fff; border:1px solid var(--line); border-radius:10px;
+           padding:32px 36px; width:430px; text-align:center;
+           box-shadow:0 16px 50px rgba(0,9,32,.16); }
+  .pitch .pbrand { font-weight:700; font-size:14px; margin-bottom:12px; color:var(--dim); }
+  .pitch .pbrand span { color:#2244cc; }
+  .pitch h3 { font-size:22px; letter-spacing:-.4px; margin-bottom:8px; }
+  .pitch p { color:var(--dim); font-size:14px; margin-bottom:18px; line-height:1.55; }
+  .pitch input { width:100%; background:#fff; border:1px solid #747474; color:var(--ink);
+        border-radius:4px; padding:13px; font-size:18px; text-align:center;
         font-family:ui-monospace,monospace; letter-spacing:3px; outline:none; }
-  .pitch input:focus { border-color:#2244cc; }
-  .pitch button { width:100%; margin-top:10px; background:#2244cc;
-        border:0; color:#fff; font-weight:600; font-size:15px; border-radius:6px;
+  .pitch input:focus { border-color:var(--blue); }
+  .pitch button { width:100%; margin-top:12px; background:var(--blue); border:2px solid var(--blue);
+        color:#fff; font-weight:600; font-size:15px; border-radius:999px;
         padding:13px; cursor:pointer; font-family:inherit; }
-  .pitch button:hover { background:#1a35a3; }
+  .pitch button:hover { background:var(--blue-dark); border-color:var(--blue-dark); }
   .pitch .err { color:#c0392b; font-size:13px; margin-top:10px; display:none; }
-  .est { font-size:12px; color:#5c6470; margin-top:14px; }
+  .est { font-size:12px; color:var(--dim); margin-top:14px; }
+  footer { background:var(--ink); color:#fff; padding:26px 0; font-size:13px; }
+  footer .wrap { display:flex; justify-content:space-between; }
+  footer span { opacity:.7; }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>WOKO · Studentische Wohngenossenschaft Zürich</h1>
-  <p>Application for Student Accommodation · Form W-101 · please complete all 16 fields</p>
-</div></header>
+<div class="topbar"><div class="wrap"><div class="brand">
+  <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">
+    <path d="M2 2 h30 v24 c0 8 -7 12 -15 12 c-8 0 -15 -4 -15 -12 z" fill="#fff" stroke="#000920" stroke-width="2.4"/>
+    <path d="M2 2 L32 26 c0 8 -7 12 -15 12 c-8 0 -15 -4 -15 -12 z" fill="#0353dc"/>
+  </svg>
+  <div class="t">Stadt Zürich</div>
+</div></div></div>
 
-<div class="paper">
+<div class="wrap lead">
+  <h1>Bewerbung für eine städtische Wohnung</h1>
+  <p>Vermietungen Stadt Zürich. Bitte füllen Sie alle Felder vollständig aus.
+     Unvollständige Bewerbungen können nicht berücksichtigt werden.</p>
+  <div class="steps">Schritt <b>1</b> von <b>4</b> · Angaben zur Person</div>
+</div>
+
+<div class="wrap formarea">
   <div class="ghost">
-    <h2>1 · Personal details</h2>
+    <h2>1. Personalien</h2>
     <div class="grid">
-      <div class="f"><label>Full name *</label><input></div>
-      <div class="f"><label>Date of birth *</label><input></div>
-      <div class="f"><label>Nationality *</label><input></div>
-      <div class="f"><label>Email address *</label><input></div>
-      <div class="f"><label>Phone number *</label><input></div>
-      <div class="f"><label>Current address *</label><input></div>
+      <div class="f"><label>Name und Vorname *</label><input></div>
+      <div class="f"><label>Geburtsdatum *</label><input placeholder="TT.MM.JJJJ"></div>
+      <div class="f"><label>Nationalität *</label><input></div>
+      <div class="f"><label>E-Mail-Adresse *</label><input></div>
+      <div class="f"><label>Telefonnummer *</label><input></div>
+      <div class="f"><label>Aktuelle Wohnadresse *</label><input></div>
     </div>
-    <h2>2 · Studies</h2>
+    <h2>2. Ausbildung / Tätigkeit</h2>
     <div class="grid">
-      <div class="f"><label>University / institution *</label><input></div>
-      <div class="f"><label>Degree program *</label><input></div>
-      <div class="f"><label>Current semester *</label><input></div>
-      <div class="f"><label>Matriculation number *</label><input></div>
+      <div class="f"><label>Hochschule / Institution *</label><input></div>
+      <div class="f"><label>Studiengang *</label><input></div>
+      <div class="f"><label>Aktuelles Semester *</label><input></div>
+      <div class="f"><label>Matrikelnummer *</label><input></div>
     </div>
-    <h2>3 · Accommodation</h2>
+    <h2>3. Wohnung</h2>
     <div class="grid">
-      <div class="f"><label>Desired move-in date *</label><input></div>
-      <div class="f"><label>Preferred room type / area *</label><input></div>
-      <div class="f"><label>Maximum monthly rent (CHF) *</label><input></div>
-      <div class="f"><label>Smoker *</label><select><option></option></select></div>
+      <div class="f"><label>Gewünschtes Einzugsdatum *</label><input placeholder="TT.MM.JJJJ"></div>
+      <div class="f"><label>Zimmertyp / Quartier *</label><input></div>
+      <div class="f"><label>Maximale Monatsmiete (CHF) *</label><input></div>
+      <div class="f"><label>Raucher/in *</label><select><option></option><option>Ja</option><option>Nein</option></select></div>
     </div>
-    <h2>4 · Guarantor</h2>
+    <h2>4. Solidarhaftung</h2>
     <div class="grid">
-      <div class="f"><label>Guarantor name *</label><input></div>
-      <div class="f"><label>Guarantor contact *</label><input></div>
+      <div class="f"><label>Name Garant/in *</label><input></div>
+      <div class="f"><label>Kontakt Garant/in *</label><input></div>
     </div>
-    <p class="notice">Incomplete applications will not be processed. Average completion time:
-       24 minutes. Documents must be re-submitted each semester. For corrections, submit a new
-       form by post.</p>
+    <div class="actions">
+      <button class="btn ghosty">Zwischenspeichern</button>
+      <button class="btn primary">Weiter</button>
+    </div>
+    <p class="notice">Durchschnittliche Bearbeitungszeit: 24 Minuten. Ihre Angaben müssen bei
+       jeder Bewerbung erneut erfasst werden. Bewerbungen werden innert 5 bis 10 Arbeitstagen
+       geprüft.</p>
   </div>
 
   <div class="overlay">
     <div class="pitch">
-      <div class="brand">Proxy<span>Form</span> accepted here</div>
+      <div class="pbrand">Proxy<span>Form</span> accepted here</div>
       <h3>Skip the form.</h3>
       <p>Don't type 16 fields. Paste your ProxyForm token and your agent will sort it
          out with ours.</p>
@@ -100,6 +128,9 @@
     </div>
   </div>
 </div>
+
+<footer><div class="wrap"><div>Stadt Zürich · Vermietungen</div>
+  <span>Demo for hackathon purposes, not an official page</span></div></footer>
 
 <script>
 const t = localStorage.getItem('pxf_token');
