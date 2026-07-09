@@ -86,12 +86,15 @@ async def events(sid: str):
         return JSONResponse({"error": "unknown session"}, status_code=404)
 
     async def stream():
+        # 4KB comment padding defeats proxy/tunnel response buffering (cloudflared
+        # holds small chunks back, which delays the replay until a later burst)
+        yield ":" + " " * 4096 + "\n\n"
         i = 0
         while True:
             async with session.cond:
                 while i >= len(session.events):
                     try:
-                        await asyncio.wait_for(session.cond.wait(), timeout=15)
+                        await asyncio.wait_for(session.cond.wait(), timeout=2)
                     except asyncio.TimeoutError:
                         break
                 new = session.events[i:]
@@ -104,7 +107,18 @@ async def events(sid: str):
                 yield ": keepalive\n\n"
 
     return StreamingResponse(stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache"})
+                             headers={"Cache-Control": "no-cache",
+                                      "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/events-poll/{sid}")
+async def events_poll(sid: str, since: int = 0):
+    """Polling alternative to SSE: tunnels/proxies buffer streams, polling always works."""
+    session = SESSIONS.get(sid)
+    if not session:
+        return JSONResponse({"error": "unknown session"}, status_code=404)
+    return {"events": session.events[since:], "next": len(session.events),
+            "status": session.status}
 
 
 # --------------------------------------------- inbound messages (both paths)
