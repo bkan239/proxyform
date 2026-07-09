@@ -6,7 +6,7 @@ COMPANY = {
     "agent_name": "WOKO Intake Agent",
     "form_pdf": "forms/housing_application.pdf",
     "wiki": """\
-WOKO (Studentische Wohngenossenschaft Zürich) — non-profit student housing cooperative.
+WOKO (Studentische Wohngenossenschaft Zürich): non-profit student housing cooperative.
 - Rooms in shared flats across Zürich (Oerlikon, Höngg, Irchel, Zentrum).
 - All rooms are furnished (bed, desk, chair, wardrobe). Kitchens are shared and equipped.
 - Rent range: CHF 450-780 per month, all utilities and internet included.

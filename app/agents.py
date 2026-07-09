@@ -22,7 +22,8 @@ async def ingest_user_message(user: User, text: str) -> str:
             "You maintain a personal knowledge wiki for a user. Extract every atomic "
             "fact from their message as short 'topic: value' lines. Reply as JSON: "
             '{"facts": ["...", ...], "reply": "short warm WhatsApp confirmation, '
-            'mention how many facts you saved and that their data is ready to use"}',
+            'mention how many facts you saved and that their data is ready to use, '
+            'no em dashes"}',
             text, want_json=True)
         if out and isinstance(out.get("facts"), list):
             facts = [str(f) for f in out["facts"]]
@@ -84,7 +85,7 @@ async def company_ask(batch: List[dict], history: List[str]) -> str:
         out = await llm.chat(
             f"You are the {COMPANY['agent_name']} of {COMPANY['name']}, negotiating with a "
             "user's personal AI agent to complete a housing application. Be professional, "
-            "concise (1-2 sentences), a little charming. Ask for exactly these items: "
+            "concise (1-2 sentences), a little charming. Never use em dashes. Ask for exactly these items: "
             f"{labels}. Conversation so far:\n" + "\n".join(history[-6:]),
             "Write your next message to the personal agent.", temperature=0.8)
         if out:
@@ -97,7 +98,8 @@ async def personal_answer(user: User, batch: List[dict], history: List[str]) -> 
     if llm.enabled:
         out = await llm.chat(
             "You are the personal AI agent of a user, talking to a company's intake agent. "
-            "You may ONLY use facts from the user's wiki below — never invent values. "
+            "Never use em dashes. "
+            "You may ONLY use facts from the user's wiki below. Never invent values. "
             f"Wiki:\n{_wiki_text(user)}\n\n"
             "Reply as JSON: {\"say\": \"1-2 sentence natural message handing over what you "
             "know (include the actual values)\", \"answers\": {key: value or null if the "
@@ -115,7 +117,7 @@ async def personal_answer(user: User, batch: List[dict], history: List[str]) -> 
         answers[key] = _mock_mine(key, blob)
     known = {k: v for k, v in answers.items() if v}
     say = ("Here you go: " + "; ".join(f"{keys[k]} = {v}" for k, v in known.items())
-           ) if known else "Let me check with my human — one moment."
+           ) if known else "Let me check with my human, one moment."
     return {"say": say, "answers": answers, "question_for_company": None}
 
 
@@ -124,11 +126,11 @@ async def company_answer_question(question: str) -> str:
         out = await llm.chat(
             f"You are the {COMPANY['agent_name']}. Answer the personal agent's question "
             f"using ONLY this company wiki:\n{COMPANY['wiki']}\n"
-            "1-2 sentences. If the wiki doesn't cover it, say you'll check with the team.",
+            "1-2 sentences, no em dashes. If the wiki doesn't cover it, say you'll check with the team.",
             question, temperature=0.5)
         if out:
             return out
-    return "Good question — all our rooms are furnished and utilities are included."
+    return "Good question: all our rooms are furnished and utilities are included."
 
 
 async def craft_user_question(missing: List[dict]) -> str:
@@ -136,11 +138,11 @@ async def craft_user_question(missing: List[dict]) -> str:
     if llm.enabled:
         out = await llm.chat(
             "You are a personal AI agent texting your human on WhatsApp. Warm, brief, one "
-            "emoji max. You are mid-negotiation filling a housing application for them.",
+            "emoji max, no em dashes. You are mid-negotiation filling a housing application for them.",
             f"Ask them for: {labels}. One short message.", temperature=0.8)
         if out:
             return out
-    return f"Quick question while I fill your WOKO application — what's your {labels}? 🏠"
+    return f"Quick question while I fill your WOKO application: what's your {labels}? 🏠"
 
 
 async def company_closing(n_fields: int) -> str:
@@ -148,10 +150,10 @@ async def company_closing(n_fields: int) -> str:
         out = await llm.chat(
             f"You are the {COMPANY['agent_name']}. The personal agent just provided all "
             f"{n_fields} required fields. Confirm the application is complete and will be "
-            "processed. Warm, 1-2 sentences.", "Write the closing message.", temperature=0.8)
+            "processed. Warm, 1-2 sentences, no em dashes.", "Write the closing message.", temperature=0.8)
         if out:
             return out
-    return (f"That's everything — all {n_fields} fields complete. I'm generating the "
+    return (f"That's everything, all {n_fields} fields complete. I'm generating the "
             "application documents now. Welcome to WOKO! 🎉")
 
 
@@ -182,7 +184,7 @@ async def run_session(session: Session):
         await session.emit({"type": "status",
                             "text": f"Token {user.token} verified · secure agent channel established"})
         opener = (f"Hello! I'm the {COMPANY['agent_name']}. I have an application to complete "
-                  f"for your human — {len(fields)} fields. Shall we?")
+                  f"for your human: {len(fields)} fields. Shall we?")
         history.append(f"COMPANY: {opener}")
         await session.emit({"type": "a2a", "from": "company", "text": opener})
 
@@ -233,7 +235,7 @@ async def run_session(session: Session):
         out_path = fill_pdf(COMPANY["form_pdf"], collected,
                             f"woko_application_{session.sid}.pdf")
         await session.emit({"type": "pdf",
-                            "name": "WOKO Housing Application — completed",
+                            "name": "WOKO Housing Application (completed)",
                             "url": "/" + out_path,
                             "fields": len(collected)})
         await send_to_user(user, "Your WOKO housing application is complete and submitted. "

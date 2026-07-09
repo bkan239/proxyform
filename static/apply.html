@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WOKO Zürich — Application for Student Accommodation</title>
+<title>WOKO Zürich · Application for Student Accommodation</title>
 <style>
-  :root { --green:#1a5c4a; --paper:#f6f5f0; --ink:#232323; --dim:#777;
-          --a1:#7c5cff; --a2:#2dd4bf; }
+  :root { --green:#1a5c4a; --paper:#f6f5f0; --ink:#232323; --dim:#777; }
   * { margin:0; box-sizing:border-box; font-family:Georgia,'Times New Roman',serif; }
   body { background:#e8e6df; color:var(--ink); min-height:100vh; }
   header { background:var(--green); color:#fff; padding:26px 0; }
@@ -26,29 +25,30 @@
   .overlay { position:absolute; inset:0; display:flex; align-items:center;
              justify-content:center; background:linear-gradient(180deg,
              rgba(232,230,223,.25), rgba(232,230,223,.88) 45%, rgba(232,230,223,.95)); }
-  .pitch { font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; background:#12151f; color:#eef;
-           border-radius:20px; padding:36px 40px; width:430px; text-align:center;
-           box-shadow:0 24px 70px rgba(0,0,0,.5); }
-  .pitch .brand { font-weight:800; letter-spacing:-.4px; font-size:15px; margin-bottom:14px; }
-  .pitch .brand span { background:linear-gradient(90deg,var(--a1),var(--a2));
-        -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .pitch h3 { font-size:24px; letter-spacing:-.6px; margin-bottom:8px; }
-  .pitch p { color:#98a0b3; font-size:14px; margin-bottom:20px; line-height:1.55; }
-  .pitch input { width:100%; background:#0c0f16; border:1px solid #2a3247; color:#eef;
-        border-radius:12px; padding:14px; font-size:19px; text-align:center;
+  .pitch { font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+           background:#fff; color:#111318; border:1px solid #d9dde3;
+           border-radius:10px; padding:34px 38px; width:430px; text-align:center;
+           box-shadow:0 16px 50px rgba(0,0,0,.16); }
+  .pitch .brand { font-weight:700; letter-spacing:-.3px; font-size:14px; margin-bottom:12px;
+                  color:#5c6470; }
+  .pitch .brand span { color:#2244cc; }
+  .pitch h3 { font-size:23px; letter-spacing:-.5px; margin-bottom:8px; }
+  .pitch p { color:#5c6470; font-size:14px; margin-bottom:18px; line-height:1.55; }
+  .pitch input { width:100%; background:#fff; border:1px solid #c9ced6; color:#111318;
+        border-radius:6px; padding:13px; font-size:18px; text-align:center;
         font-family:ui-monospace,monospace; letter-spacing:3px; outline:none; }
-  .pitch input:focus { border-color:var(--a2); }
-  .pitch button { width:100%; margin-top:12px; background:linear-gradient(90deg,var(--a1),var(--a2));
-        border:0; color:#fff; font-weight:700; font-size:16px; border-radius:12px;
-        padding:14px; cursor:pointer; font-family:inherit; }
-  .pitch button:hover { filter:brightness(1.1); }
-  .pitch .err { color:#ff7a7a; font-size:13px; margin-top:10px; display:none; }
-  .est { font-size:12px; color:#98a0b3; margin-top:14px; }
+  .pitch input:focus { border-color:#2244cc; }
+  .pitch button { width:100%; margin-top:10px; background:#2244cc;
+        border:0; color:#fff; font-weight:600; font-size:15px; border-radius:6px;
+        padding:13px; cursor:pointer; font-family:inherit; }
+  .pitch button:hover { background:#1a35a3; }
+  .pitch .err { color:#c0392b; font-size:13px; margin-top:10px; display:none; }
+  .est { font-size:12px; color:#5c6470; margin-top:14px; }
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1>WOKO — Studentische Wohngenossenschaft Zürich</h1>
+  <h1>WOKO · Studentische Wohngenossenschaft Zürich</h1>
   <p>Application for Student Accommodation · Form W-101 · please complete all 16 fields</p>
 </div></header>
 
@@ -91,12 +91,12 @@
     <div class="pitch">
       <div class="brand">Proxy<span>Form</span> accepted here</div>
       <h3>Skip the form.</h3>
-      <p>Don't type 16 fields. Paste your ProxyForm token — your agent and ours will
-         sort it out between themselves.</p>
+      <p>Don't type 16 fields. Paste your ProxyForm token and your agent will sort it
+         out with ours.</p>
       <input id="token" placeholder="PXF-····" maxlength="12" autocomplete="off">
-      <button onclick="go()">Let the agents talk →</button>
-      <div class="err" id="err">Unknown token — register at ProxyForm first.</div>
-      <div class="est">⏱ estimated effort: ~20 seconds of your attention</div>
+      <button onclick="go()">Let the agents talk</button>
+      <div class="err" id="err">Unknown token. Register at ProxyForm first.</div>
+      <div class="est">Estimated effort: about 20 seconds of your attention</div>
     </div>
   </div>
 </div>

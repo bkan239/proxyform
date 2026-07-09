@@ -23,7 +23,7 @@ c.setFillColor(ACCENT)
 c.rect(0, H - 90, W, 90, stroke=0, fill=1)
 c.setFillColor(white)
 c.setFont("Helvetica-Bold", 22)
-c.drawString(40, H - 48, "WOKO — Studentische Wohngenossenschaft Zürich")
+c.drawString(40, H - 48, "WOKO · Studentische Wohngenossenschaft Zürich")
 c.setFont("Helvetica", 12)
 c.drawString(40, H - 70, "Application for Student Accommodation · Form W-101")
 

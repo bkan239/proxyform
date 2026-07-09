@@ -50,7 +50,7 @@ async def register(body: dict):
             user,
             f"Hey, I'm your ProxyForm agent. 👋 From now on, I fill forms so you don't.\n\n"
             f"Your token: {user.token}\n\n"
-            "Tell me about yourself (just write or paste anything — I'll remember it forever).")
+            "Tell me about yourself (just write or paste anything, I'll remember it forever).")
     return {"phone": phone, "token": user.token,
             "whatsapp": "twilio" if transport.twilio_enabled else "simulated"}
 
@@ -99,7 +99,7 @@ async def events(sid: str):
 async def _handle_incoming(phone: str, text: str):
     user = USERS.get(phone)
     if not user:
-        return "No account for this number — register at the ProxyForm page first."
+        return "No account for this number. Register at the ProxyForm page first."
     user.feed_add("user", text)
     if user.pending_reply and not user.pending_reply.done():
         user.pending_reply.set_result(text)
