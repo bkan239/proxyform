@@ -1,6 +1,7 @@
 """ProxyForm — FastAPI app: pages, API, Twilio webhook, SSE theater stream."""
 import asyncio
 import json
+import os
 
 import re
 
@@ -24,6 +25,10 @@ def _page(name: str):
 
 @app.get("/")
 async def index():
+    # New scroll-story landing built from web/ (npm run build). Falls back to
+    # the original static page if the build output is missing.
+    if os.path.exists("static/landing/index.html"):
+        return FileResponse("static/landing/index.html")
     return _page("index")
 
 @app.get("/apply")

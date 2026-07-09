@@ -1,0 +1,97 @@
+/* ProxyForm brand tokens — shared by apply, theater, phone pages */
+@import url('https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --paper: #f4f3f1;
+  --paper-2: #eceae6;
+  --ink: #16150f;
+  --ink-soft: #55534b;
+  --ink-faint: #8b887e;
+  --line: #dcd9d2;
+  --accent: #e2372b;
+  --accent-dark: #b8261c;
+  --card: #e9e7e2;
+  --wa: #00a884;
+  --green: #0d7a53;
+  --font-dot: 'Doto', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.dot-headline {
+  font-family: var(--font-dot);
+  font-variation-settings: 'ROND' 100;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.pxf-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pxf-logo .dot {
+  color: var(--accent);
+}
+
+.pxf-logo svg {
+  display: block;
+}
+
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ink);
+  color: #fff;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.btn-ink:hover {
+  background: #000;
+  transform: translateY(-1px);
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: #fbfaf8;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.5); }
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}

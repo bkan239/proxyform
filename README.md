@@ -17,6 +17,8 @@ PDF forms, and only interrupt the human for facts nobody has ever recorded.
 
 Built at *Beyond the Form* (AI Hackathon, Student Project House, ETH Zürich, July 2026).
 
+**Slogan:** Say it once. We'll say it everywhere.
+
 ## Run it
 
 ```bash
@@ -27,6 +29,18 @@ cp .env.example .env        # paste the team LLM key (works without one too — 
 ./run.sh                    # generates the demo form PDF + starts http://localhost:8000
 ```
 
+The landing page at `/` is a scroll-through presentation built from `web/`. The built assets live in `static/landing/` and are committed so the demo runs without Node. To rebuild after editing the frontend:
+
+```bash
+cd web && npm install && npm run build
+```
+
+For local frontend development with hot reload (backend must be running on port 8000):
+
+```bash
+cd web && npm install && npm run dev   # → http://localhost:5173
+```
+
 Public URL (needed for the Twilio webhook, nice for phones):
 
 ```bash
@@ -35,7 +49,7 @@ cloudflared tunnel --url http://localhost:8000   # or: ./run.sh --tunnel
 
 ## Demo runbook (90 seconds)
 
-1. **`/`** — register with a phone number → agent greets you, you get a token (`PXF-XXXX`).
+1. **`/`** — scroll through the story, then register with a phone number → agent greets you, you get a token (`PXF-XXXX`).
 2. **`/phone`** (on the demo phone, or real WhatsApp if Twilio is configured) — paste
    the contents of `demo/about_me.txt`. The agent saves the facts to your wiki.
    *The blob deliberately omits the move-in date and room preference.*

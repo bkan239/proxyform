@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bewerbung Wohnung · Stadt Zürich</title>
+<link rel="icon" type="image/svg+xml" href="/static/landing/favicon.svg">
+<link rel="stylesheet" href="/static/brand.css">
 <style>
   :root { --blue:#0353dc; --blue-dark:#002f96; --ink:#000920; --dim:#585f6b;
           --line:#d3d6db; --bg:#fff; }
@@ -38,22 +40,24 @@
   .overlay { position:absolute; inset:0; display:flex; align-items:center;
              justify-content:center; background:linear-gradient(180deg,
              rgba(255,255,255,.3), rgba(255,255,255,.9) 40%, rgba(255,255,255,.96)); }
-  .pitch { background:#fff; border:1px solid var(--line); border-radius:10px;
+  .pitch { background:#fff; border:1px solid var(--line); border-radius:20px;
            padding:32px 36px; width:430px; text-align:center;
-           box-shadow:0 16px 50px rgba(0,9,32,.16); }
-  .pitch .pbrand { font-weight:700; font-size:14px; margin-bottom:12px; color:var(--dim); }
-  .pitch .pbrand span { color:#2244cc; }
-  .pitch h3 { font-size:22px; letter-spacing:-.4px; margin-bottom:8px; }
-  .pitch p { color:var(--dim); font-size:14px; margin-bottom:18px; line-height:1.55; }
-  .pitch input { width:100%; background:#fff; border:1px solid #747474; color:var(--ink);
-        border-radius:4px; padding:13px; font-size:18px; text-align:center;
-        font-family:ui-monospace,monospace; letter-spacing:3px; outline:none; }
-  .pitch input:focus { border-color:var(--blue); }
-  .pitch button { width:100%; margin-top:12px; background:var(--blue); border:2px solid var(--blue);
-        color:#fff; font-weight:600; font-size:15px; border-radius:999px;
+           box-shadow:0 24px 60px rgba(22,21,15,.18); }
+  .pitch .pbrand { font-weight:700; font-size:13px; margin-bottom:12px; color:var(--ink-soft);
+                   font-family:var(--font-display); letter-spacing:-.2px; }
+  .pitch .pbrand span { color:var(--accent); }
+  .pitch h3 { font-family:var(--font-dot); font-variation-settings:'ROND' 100;
+              font-weight:900; font-size:26px; letter-spacing:.02em; margin-bottom:8px; }
+  .pitch p { color:var(--ink-soft); font-size:14px; margin-bottom:18px; line-height:1.55; }
+  .pitch input { width:100%; background:var(--paper); border:1px solid var(--line); color:var(--ink);
+        border-radius:14px; padding:13px; font-size:18px; text-align:center;
+        font-family:var(--font-mono); letter-spacing:3px; outline:none; }
+  .pitch input:focus { border-color:var(--ink); }
+  .pitch button { width:100%; margin-top:12px; background:var(--ink); border:0;
+        color:#fff; font-weight:600; font-size:15px; border-radius:14px;
         padding:13px; cursor:pointer; font-family:inherit; }
-  .pitch button:hover { background:var(--blue-dark); border-color:var(--blue-dark); }
-  .pitch .err { color:#c0392b; font-size:13px; margin-top:10px; display:none; }
+  .pitch button:hover { background:#000; }
+  .pitch .err { color:var(--accent); font-size:13px; margin-top:10px; display:none; }
   .est { font-size:12px; color:var(--dim); margin-top:14px; }
   footer { background:var(--ink); color:#fff; padding:26px 0; font-size:13px; }
   footer .wrap { display:flex; justify-content:space-between; }
