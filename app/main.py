@@ -2,6 +2,8 @@
 import asyncio
 import json
 
+import re
+
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import (FileResponse, JSONResponse, PlainTextResponse,
                                StreamingResponse)
@@ -38,14 +40,25 @@ async def phone_page():
 
 # --------------------------------------------------------------------- api
 
+def _normalize_phone(raw: str) -> str:
+    """'+41 78 311 67 93' -> '+41783116793' (Twilio's E.164 format)."""
+    digits = re.sub(r"\D", "", raw)
+    return ("+" + digits) if digits else ""
+
+
 @app.post("/api/register")
 async def register(body: dict):
-    phone = str(body.get("phone", "")).strip()
+    phone = _normalize_phone(str(body.get("phone", "")))
     if not phone:
         return JSONResponse({"error": "phone required"}, status_code=400)
     existed = phone in USERS
     user = create_user(phone)
-    if not existed:
+    if existed:
+        await transport.send_to_user(
+            user,
+            f"Welcome back! Your ProxyForm token is {user.token}. "
+            "I still remember everything you've told me.")
+    else:
         await transport.send_to_user(
             user,
             f"Hey, I'm your ProxyForm agent. 👋 From now on, I fill forms so you don't.\n\n"
@@ -111,7 +124,7 @@ async def _handle_incoming(phone: str, text: str):
 
 @app.post("/webhook/twilio")
 async def twilio_webhook(From: str = Form(""), Body: str = Form("")):
-    phone = From.replace("whatsapp:", "")
+    phone = _normalize_phone(From.replace("whatsapp:", ""))
     await _handle_incoming(phone, Body)
     return PlainTextResponse(
         '<?xml version="1.0" encoding="UTF-8"?><Response></Response>',
@@ -120,7 +133,7 @@ async def twilio_webhook(From: str = Form(""), Body: str = Form("")):
 
 @app.post("/api/phone/send")
 async def phone_send(body: dict):
-    phone = str(body.get("phone", "")).strip()
+    phone = _normalize_phone(str(body.get("phone", "")))
     text = str(body.get("text", "")).strip()
     if not phone or not text:
         return JSONResponse({"error": "phone and text required"}, status_code=400)
@@ -130,13 +143,13 @@ async def phone_send(body: dict):
 
 @app.get("/api/phone/feed")
 async def phone_feed(phone: str):
-    user = USERS.get(phone)
+    user = USERS.get(_normalize_phone(phone))
     return {"feed": user.feed if user else [], "registered": user is not None}
 
 
 @app.get("/api/wiki")
 async def wiki(phone: str):
-    user = USERS.get(phone)
+    user = USERS.get(_normalize_phone(phone))
     return {"wiki": user.wiki if user else []}
 
 
