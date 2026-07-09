@@ -1,6 +1,14 @@
 # ProxyForm
 
-**You never fill a form again. Your agent does — and when it doesn't know something, it just texts you.**
+**You never fill a form again. Your agent does, and when it doesn't know something, it just texts you.**
+
+## Live demo (event night)
+
+- User side (register, get your agent): https://storm-dominant-efficiency-charms.trycloudflare.com
+- Company side (the WOKO application, a separate page the "institution" runs): https://storm-dominant-efficiency-charms.trycloudflare.com/apply
+- WhatsApp simulator (if not using real WhatsApp): https://storm-dominant-efficiency-charms.trycloudflare.com/phone
+
+These URLs are a cloudflared tunnel to the demo laptop and change if the tunnel restarts.
 
 Every user gets a personal AI agent (living in WhatsApp) with a growing "LLM wiki" about them.
 Every company hosts a counterpart agent that knows its own forms and requirements.
@@ -31,7 +39,8 @@ cloudflared tunnel --url http://localhost:8000   # or: ./run.sh --tunnel
 2. **`/phone`** (on the demo phone, or real WhatsApp if Twilio is configured) — paste
    the contents of `demo/about_me.txt`. The agent saves the facts to your wiki.
    *The blob deliberately omits the move-in date and room preference.*
-3. **`/apply`** — the scary 16-field WOKO housing form. Paste the token instead.
+3. **`/apply`** — the WOKO page (its own standalone page, played by the "company"; not
+   linked from the landing page). The scary 16-field housing form. Paste the token instead.
 4. **`/theater?s=…`** (opens automatically — put this on the projector) — the two agents
    negotiate live. When the personal agent hits the planted gap, **the phone buzzes**.
 5. Reply something like *“Move in on 01.09.2026 — single room in Oerlikon!”*
