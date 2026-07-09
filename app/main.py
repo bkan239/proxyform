@@ -11,7 +11,8 @@ from fastapi.staticfiles import StaticFiles
 
 from . import agents, llm, transport
 from .company import COMPANY
-from .store import SESSIONS, USERS, create_session, create_user, user_by_token
+from .store import (SESSIONS, TOKENS, USERS, create_session, create_user,
+                    user_by_token)
 
 app = FastAPI(title="ProxyForm")
 
@@ -51,19 +52,18 @@ async def register(body: dict):
     phone = _normalize_phone(str(body.get("phone", "")))
     if not phone:
         return JSONResponse({"error": "phone required"}, status_code=400)
-    existed = phone in USERS
+    # registering again wipes everything for this number: fresh wiki, fresh token
+    old = USERS.pop(phone, None)
+    if old is not None:
+        TOKENS.pop(old.token, None)
+        if old.pending_reply and not old.pending_reply.done():
+            old.pending_reply.cancel()
     user = create_user(phone)
-    if existed:
-        await transport.send_to_user(
-            user,
-            f"Welcome back! Your ProxyForm token is {user.token}. "
-            "I still remember everything you've told me.")
-    else:
-        await transport.send_to_user(
-            user,
-            f"Hey, I'm your ProxyForm agent. 👋 From now on, I fill forms so you don't.\n\n"
-            f"Your token: {user.token}\n\n"
-            "Tell me about yourself (just write or paste anything, I'll remember it forever).")
+    await transport.send_to_user(
+        user,
+        f"Hey, I'm your ProxyForm agent. 👋 From now on, I fill forms so you don't.\n\n"
+        f"Your token: {user.token}\n\n"
+        "Tell me about yourself (just write or paste anything, I'll remember it forever).")
     return {"phone": phone, "token": user.token,
             "whatsapp": "twilio" if transport.twilio_enabled else "simulated"}
 
