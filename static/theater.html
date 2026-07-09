@@ -122,13 +122,25 @@ function drain(){
     setTimeout(next, 900);   // paced for the audience
   })();
 }
-const es = new EventSource('/api/events/' + sid);
-es.onmessage = m => {
-  const ev = JSON.parse(m.data);
-  if (ev.type === 'done') es.close();   // server ends the stream after done; avoid replay
-  q.push(ev); drain();
-};
-es.onerror = () => {};
+// short polling instead of SSE: tunnels/proxies buffer event streams
+let since = 0, finished = false;
+async function poll(){
+  if (finished) return;
+  try{
+    const r = await fetch(`/api/events-poll/${sid}?since=${since}`);
+    const d = await r.json();
+    if (d.events){
+      since = d.next;
+      for (const ev of d.events){
+        if (ev.type === 'done') finished = true;
+        q.push(ev);
+      }
+      drain();
+    }
+  }catch(e){}
+  if (!finished) setTimeout(poll, 800);
+}
+poll();
 </script>
 </body>
 </html>
