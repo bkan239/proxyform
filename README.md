@@ -1,92 +1,114 @@
+<div align="center">
+
 # ProxyForm
 
-**You never fill a form again. Your agent does, and when it doesn't know something, it just texts you.**
+**Say it once. We'll say it everywhere.**
 
-## Live demo (event night)
+*You never fill a form again. Your agent does, and when it doesn't know something, it just texts you.*
 
-- User side (register, get your agent): https://storm-dominant-efficiency-charms.trycloudflare.com
-- Company side (the WOKO application, a separate page the "institution" runs): https://storm-dominant-efficiency-charms.trycloudflare.com/apply
-- WhatsApp simulator (if not using real WhatsApp): https://storm-dominant-efficiency-charms.trycloudflare.com/phone
+🥈 **2nd place** at [Beyond the Form](https://www.sph.ethz.ch/) · AI Hackathon, Student Project House, ETH Zürich · July 2026 · sponsored by EverSettled
 
-These URLs are a cloudflared tunnel to the demo laptop and change if the tunnel restarts.
+`FastAPI` · `OpenAI-compatible LLM` · `Twilio WhatsApp` · `pypdf` · built in ~3 hours
 
-Every user gets a personal AI agent (living in WhatsApp) with a growing "LLM wiki" about them.
-Every company hosts a counterpart agent that knows its own forms and requirements.
-To apply anywhere, the user hands over one token — the two agents negotiate, fill the real
-PDF forms, and only interrupt the human for facts nobody has ever recorded.
+</div>
 
-Built at *Beyond the Form* (AI Hackathon, Student Project House, ETH Zürich, July 2026).
+---
 
-**Slogan:** Say it once. We'll say it everywhere.
+## The idea
+
+Every form ever asks the same questions. Name. Address. Date of birth. You have typed your own address a thousand times, and the form does not care.
+
+ProxyForm flips it around:
+
+1. **Tell it once.** You register with just a phone number. A personal AI agent appears in your WhatsApp. Write it anything about yourself; it keeps a private, growing fact wiki about you.
+2. **Hand over a token.** When an institution needs your data, you don't fill their form. You paste your ProxyForm token (`PXF-XXXX`) into their page.
+3. **The agents talk.** The institution runs its own agent that knows its forms and requirements. The two agents negotiate field by field. If your agent is missing a fact, your phone buzzes once. Your answer is saved forever, so no form will ever ask you that again.
+
+The output is real, completed paperwork: a filled AcroForm PDF, generated while you watch the negotiation live.
+
+## What the demo looks like
+
+The demo institution is a replica of the **Stadt Zürich housing application** (16 required fields, built with the city's actual design tokens).
+
+| Step | What happens |
+|---|---|
+| 1 | Register on the landing page → your agent greets you in WhatsApp with your token |
+| 2 | Paste a paragraph about yourself → the agent extracts ~15 atomic facts into your wiki |
+| 3 | Paste your token into the city's application page instead of typing 16 fields |
+| 4 | **Agent theater**: watch the city's intake agent and your personal agent negotiate live |
+| 5 | Your agent hits a gap (move-in date, room preference) → WhatsApp buzzes → you answer in one sentence |
+| 6 | The completed, signed-ready PDF appears. 16 fields filled, 2 answers typed, 0 forms seen |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U["👤 User"] <-- "WhatsApp (Twilio)<br/>or built-in simulator" --> P["Personal Agent"]
+    P <-- "A2A negotiation" --> C["Company Agent"]
+    P --- W["user wiki<br/>(facts, grows with every chat)"]
+    C --- V["company wiki<br/>(rules, required fields, form)"]
+    C --> F["pypdf fills the real<br/>AcroForm PDF"]
+    P -. "live feed" .-> T["Agent Theater<br/>(audience view)"]
+```
+
+- **`app/agents.py`** · the agent-to-agent loop. The company agent requests fields in batches; the personal agent answers strictly from the wiki (never invents values). Unknown facts pause the loop, fire a WhatsApp question, and resume on reply, writing the answer back into the wiki.
+- **`app/forms.py`** · fills any AcroForm PDF. Validated on real IRS forms too: their opaque field names (`f1_2[0]`) are resolved by extracting the human-readable captions embedded in the XFA template (see [PLAN.md](PLAN.md)).
+- **`app/llm.py`** · any OpenAI-compatible endpoint. With no API key, a deterministic regex-based mock runs the identical flow, which doubled as our on-stage emergency fallback.
+- **`app/transport.py`** · one `send_to_user()` behind which real WhatsApp (Twilio sandbox) and the pixel-faithful simulator at `/phone` are interchangeable.
+- **`static/theater.html`** · the live negotiation view, paced for an audience. Uses short polling because tunnels buffer SSE streams.
 
 ## Run it
 
 ```bash
-# needs Python 3.10+ with OpenSSL (the LLM gateway requires TLS 1.3 —
+# Python 3.10+ with OpenSSL required (LLM gateways often need TLS 1.3;
 # Apple's system python3.9/LibreSSL fails with "tlsv1 alert internal error")
 python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env        # paste the team LLM key (works without one too — mock mode)
-./run.sh                    # generates the demo form PDF + starts http://localhost:8000
+cp .env.example .env        # add an LLM key, or leave empty for mock mode
+./run.sh                    # → http://localhost:8000
 ```
 
-The landing page at `/` is a scroll-through presentation built from `web/`. The built assets live in `static/landing/` and are committed so the demo runs without Node. To rebuild after editing the frontend:
+The pages:
+
+| Route | What it is |
+|---|---|
+| `/` | Landing page (scroll story, built from `web/`) |
+| `/apply` | The institution's application page (standalone, plays the "company") |
+| `/theater?s=<session>` | Live agent negotiation (opens automatically after applying) |
+| `/phone` | WhatsApp simulator (used automatically when Twilio is not configured) |
+
+To expose it publicly (and for the Twilio webhook):
+
+```bash
+./run.sh --tunnel           # requires cloudflared
+```
+
+### Rebuilding the landing page
+
+The landing at `/` is built from `web/` (React + Vite); the compiled assets are committed under `static/landing/` so the app runs without Node. After editing the frontend:
 
 ```bash
 cd web && npm install && npm run build
 ```
 
-For local frontend development with hot reload (backend must be running on port 8000):
-
-```bash
-cd web && npm install && npm run dev   # → http://localhost:5173
-```
-
-Public URL (needed for the Twilio webhook, nice for phones):
-
-```bash
-cloudflared tunnel --url http://localhost:8000   # or: ./run.sh --tunnel
-```
-
-## Demo runbook (90 seconds)
-
-1. **`/`** — scroll through the story, then register with a phone number → agent greets you, you get a token (`PXF-XXXX`).
-2. **`/phone`** (on the demo phone, or real WhatsApp if Twilio is configured) — paste
-   the contents of `demo/about_me.txt`. The agent saves the facts to your wiki.
-   *The blob deliberately omits the move-in date and room preference.*
-3. **`/apply`** — the WOKO page (its own standalone page, played by the "company"; not
-   linked from the landing page). The scary 16-field housing form. Paste the token instead.
-4. **`/theater?s=…`** (opens automatically — put this on the projector) — the two agents
-   negotiate live. When the personal agent hits the planted gap, **the phone buzzes**.
-5. Reply something like *“Move in on 01.09.2026 — single room in Oerlikon!”*
-6. Finale: the completed, filled PDF appears. 16 fields filled, 2 answers typed, 0 forms seen.
-
 ## Real WhatsApp (Twilio sandbox)
 
-1. Twilio Console → Messaging → Try it out → WhatsApp sandbox.
-2. From the demo phone, send `join <sandbox-code>` to the sandbox number.
-3. Put `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` in `.env`, restart.
-4. Set the sandbox **"When a message comes in"** webhook to
-   `https://<your-tunnel>.trycloudflare.com/webhook/twilio` (method POST).
+1. Twilio Console → Messaging → Try it out → **Send a WhatsApp message**.
+2. From your phone, send `join <sandbox-code>` to the sandbox number.
+3. Put `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` in `.env` and restart.
+4. In **Sandbox settings**, set *"When a message comes in"* to `https://<your-tunnel>/webhook/twilio` (POST).
 
-Without Twilio credentials everything runs against the built-in WhatsApp simulator at `/phone`.
+Without Twilio credentials, everything runs against the simulator at `/phone`.
 
-## How it works
+> ⚠️ Twilio **trial** accounts have a hard limit of 50 WhatsApp messages per day. We learned this live on stage, mid-pitch, in front of the jury. Rehearse responsibly or upgrade the account.
 
-```
-User ──WhatsApp/Twilio (or /phone sim)──► Personal Agent ◄──A2A loop──► Company Agent
-                                              │                             │
-                                        user wiki (facts,            company wiki (rules,
-                                        grows every chat)            required fields, form)
-                                                        └──► pypdf fills the real
-                                                             AcroForm PDF (out/*.pdf)
-```
+## Hackathon notes
 
-- `app/agents.py` — the agent-to-agent negotiation loop; pauses on unknown facts,
-  asks the human on WhatsApp, writes the answer back into the wiki (asked once, known forever).
-- `app/forms.py` — fills any AcroForm PDF. Works on real IRS forms too: their field
-  semantics are extracted from the embedded XFA captions (see PLAN.md).
-- `app/llm.py` — hackathon gateway (`gpt-5.4-mini`); with no key, a deterministic mock
-  runs the same flow (also the on-stage emergency fallback).
-- `static/theater.html` — the live agent-conversation view (SSE), paced for an audience.
+Built in roughly three hours during *Beyond the Form* (ETH Zürich, 9 July 2026). The event's theme: use AI to turn painful, form-heavy interactions with institutions into something a normal person can get through. ProxyForm took **2nd place**.
 
-Demo data only — no real personal data (see house rules).
+Everything here is demo quality by design: in-memory storage, one hard-coded institution, fake persona data only. The original battle plan, including the IRS estate-form pipeline that validates the "any form" claim, lives in [PLAN.md](PLAN.md).
+
+<div align="center">
+
+*The form finally bends to the person.*
+
+</div>
